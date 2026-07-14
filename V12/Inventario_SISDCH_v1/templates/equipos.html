@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Equipos{% endblock %}
+{% block actions %}
+<div class="actions">
+  {% if puede_editar_equipos() %}<a class="btn btn-primary" href="{{ url_for('equipo_nuevo') }}">Nuevo equipo</a>{% endif %}
+  <a class="btn btn-ghost" href="{{ url_for('exportar', q=filtros.q, area=filtros.area, tipo=filtros.tipo, ram_intervalo=filtros.ram_intervalo, disco_intervalo=filtros.disco_intervalo, sistema_operativo=filtros.sistema_operativo, visto_bueno=filtros.visto_bueno) }}">Exportar búsqueda actual</a>
+</div>
+{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" class="filter-grid">
+    <div class="field full"><label>Búsqueda general</label><input class="search" name="q" value="{{ filtros.q }}" placeholder="MAC, IP, extensión, DNS, grupo, etiqueta, usuario, equipo, área, serie, RAM, disco o SO"></div>
+    <div class="field"><label>Área</label><select name="area"><option value="">Todas</option>{% for a in areas_poi %}<option value="{{ a }}" {% if filtros.area == a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Tipo</label><select name="tipo"><option value="">Todos</option>{% for t in tipos_equipo %}<option value="{{ t }}" {% if filtros.tipo == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label>RAM</label><select name="ram_intervalo">{% for valor, texto in ram_intervalos %}<option value="{{ valor }}" {% if filtros.ram_intervalo == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Memoria de disco</label><select name="disco_intervalo">{% for valor, texto in disco_intervalos %}<option value="{{ valor }}" {% if filtros.disco_intervalo == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Sistema operativo</label><select name="sistema_operativo"><option value="">Todos</option>{% for so in sistemas_operativos %}<option value="{{ so }}" {% if filtros.sistema_operativo == so %}selected{% endif %}>{{ so }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Visto bueno</label><select name="visto_bueno"><option value="" {% if not filtros.visto_bueno %}selected{% endif %}>Todos</option><option value="pendiente" {% if filtros.visto_bueno == 'pendiente' %}selected{% endif %}>Pendientes de visto bueno</option><option value="aprobado" {% if filtros.visto_bueno == 'aprobado' %}selected{% endif %}>Con visto bueno</option></select></div>
+    <div class="actions full"><button class="btn btn-primary">Buscar</button><a class="btn btn-ghost" href="{{ url_for('equipos') }}">Limpiar</a><a class="btn btn-green" href="{{ url_for('exportar', q=filtros.q, area=filtros.area, tipo=filtros.tipo, ram_intervalo=filtros.ram_intervalo, disco_intervalo=filtros.disco_intervalo, sistema_operativo=filtros.sistema_operativo, visto_bueno=filtros.visto_bueno) }}">Descargar reporte filtrado</a></div>
+  </form>
+</div>
+<div class="card"><p class="muted">Resultados encontrados: <b>{{ equipos|length }}</b>. Puedes deslizar la tabla a la izquierda o derecha en pantallas pequeñas.</p><div class="table-wrap table-scroll"><table><tr><th>Visto bueno</th><th>MAC</th><th>IP</th><th>Ext.</th><th>Área</th><th>Tipo</th><th>RAM</th><th>Disco</th><th>Sistema operativo</th><th>Etiqueta</th><th>Equipo</th><th>Usuario</th><th>Error</th><th>Acciones</th></tr>{% for e in equipos %}<tr><td><span class="badge {% if e.visto_bueno %}badge-ok{% else %}badge-warning{% endif %}">{{ '✓ Correcto' if e.visto_bueno else 'Pendiente' }}</span></td><td>{{ e.mac }}</td><td>{{ e.ip }}</td><td>{{ e.extension_telefono }}</td><td>{{ e.area }}</td><td>{{ e.tipo_computadora }}</td><td>{{ e.ram }}</td><td>{{ e.disco }}</td><td>{{ e.sistema_operativo }}</td><td>{{ e.etiqueta }}</td><td>{{ e.nombre_equipo }}</td><td>{{ e.usuario_asignado }}</td><td><span class="badge {% if e.tiene_errores == 'Sí' %}badge-error{% else %}badge-ok{% endif %}">{{ e.tiene_errores }}</span></td><td><div class="actions"><a class="btn btn-ghost" href="{{ url_for('equipo_ver', equipo_id=e.id) }}">Ver</a>{% if session.rol == 'administrador' and not e.visto_bueno %}<form method="post" action="{{ url_for('equipo_visto_bueno', equipo_id=e.id) }}"><button class="btn btn-green">✓ Visto bueno</button></form>{% endif %}{% if session.rol == 'administrador' %}<form method="post" action="{{ url_for('equipo_eliminar', equipo_id=e.id) }}" onsubmit="return confirm('¿Eliminar equipo?')"><button class="btn btn-danger">Eliminar</button></form>{% endif %}</div></td></tr>{% endfor %}</table></div></div>
+{% endblock %}

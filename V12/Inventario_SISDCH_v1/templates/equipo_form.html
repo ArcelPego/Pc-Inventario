@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+{% set e = equipo %}
+<form method="post" class="card">
+  <h2>Datos principales</h2>
+  <div class="form-grid">
+    <div class="field"><label>MAC *</label><input name="mac" value="{{ e.mac if e else request.args.get('mac', '') }}" required></div>
+    <div class="field"><label>IP *</label><input name="ip" value="{{ e.ip if e else request.args.get('ip', '') }}" required></div>
+    <div class="field"><label>DNS</label><input name="dns" value="{{ e.dns if e else '' }}"></div>
+    <div class="field"><label>Grupo</label><input name="grupo" value="{{ e.grupo if e else '' }}"></div>
+    <div class="field"><label>Etiqueta</label><input name="etiqueta" value="{{ e.etiqueta if e else '' }}"></div>
+    <div class="field"><label>Usuario control interno</label><input name="usuario_control_interno" value="{{ e.usuario_control_interno if e else '' }}"></div>
+    <div class="field"><label>Nombre del equipo</label><input name="nombre_equipo" value="{{ e.nombre_equipo if e else request.args.get('nombre_equipo', '') }}"></div>
+    <div class="field"><label>Usuario asignado</label><input name="usuario_asignado" value="{{ e.usuario_asignado if e else '' }}"></div>
+    <div class="field"><label>Área</label><select name="area"><option value="">Seleccionar área</option>{% for a in areas_poi %}<option value="{{ a }}" {% if e and e.area == a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Puesto</label><input name="puesto" value="{{ e.puesto if e else '' }}"></div>
+    <div class="field"><label>Correo</label><input name="correo" value="{{ e.correo if e else '' }}"></div>
+    <div class="field"><label>Extensión teléfono</label><input name="extension_telefono" value="{{ e.extension_telefono if e else '' }}" placeholder="Ej. 12345"></div>
+  </div>
+
+  <h2>Datos técnicos</h2>
+  <div class="form-grid">
+    <div class="field"><label>Tipo de computadora</label><select name="tipo_computadora"><option value="">Seleccionar tipo</option>{% for t in tipos_equipo %}<option value="{{ t }}" {% if e and e.tipo_computadora == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Marca</label><input name="marca" value="{{ e.marca if e else '' }}"></div>
+    <div class="field"><label>Modelo</label><input name="modelo" value="{{ e.modelo if e else '' }}"></div>
+    <div class="field"><label>Número de serie</label><input name="numero_serie" value="{{ e.numero_serie if e else '' }}"></div>
+    <div class="field"><label>Procesador</label><input name="procesador" value="{{ e.procesador if e else '' }}"></div>
+    <div class="field"><label>RAM</label><div style="display:flex;align-items:center;gap:8px;"><input type="number" min="1" name="ram" value="{{ e.ram if e else '' }}"><strong>GB</strong></div></div>
+    <div class="field"><label>Disco duro</label><div style="display:flex;align-items:center;gap:8px;"><input type="number" min="1" name="disco" value="{{ e.disco if e else '' }}"><strong>GB</strong></div></div>
+    <div class="field"><label>Sistema operativo</label><select name="sistema_operativo"><option value="">Seleccionar SO</option>{% for so in sistemas_operativos %}<option value="{{ so }}" {% if e and e.sistema_operativo == so %}selected{% endif %}>{{ so }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Versión SO</label><input name="version_so" value="{{ e.version_so if e else '' }}"></div>
+    <div class="field"><label>¿Actualizada?</label><select name="actualizado"><option>{{ e.actualizado if e else 'No' }}</option><option>Sí</option><option>No</option><option>Parcial</option></select></div>
+  </div>
+
+  <h2>Checklist con palomita</h2>
+  <div class="checks">
+    {% for campo, etiqueta in check_fields %}
+    <label class="check"><input type="checkbox" name="{{ campo }}" {% if e and e[campo] %}checked{% endif %}> <span>{{ etiqueta }}</span></label>
+    {% endfor %}
+  </div>
+
+  <h2>Software, antivirus y errores</h2>
+  <div class="form-grid">
+    <div class="field"><label>Antivirus Endpoint</label><input name="antivirus_endpoint" value="{{ e.antivirus_endpoint if e else '' }}"></div>
+    <div class="field"><label>Estado antivirus</label><select name="estado_antivirus"><option>{{ e.estado_antivirus if e else '' }}</option><option>Activo</option><option>Inactivo</option><option>Sin instalar</option><option>Revisar</option></select></div>
+    <div class="field"><label>Cuenta Microsoft</label><input name="cuenta_microsoft" value="{{ e.cuenta_microsoft if e else '' }}"></div>
+    <div class="field"><label>¿Tiene errores?</label><select name="tiene_errores"><option>{{ e.tiene_errores if e else 'No' }}</option><option>Sí</option><option>No</option></select></div>
+    <div class="field"><label>Estado del error</label><select name="estado_error"><option>{{ e.estado_error if e else 'Sin error' }}</option><option>Sin error</option><option>Pendiente</option><option>En revisión</option><option>Corregido</option></select></div>
+    <div class="field full"><label>Programas instalados</label><textarea name="programas_instalados">{{ e.programas_instalados if e else '' }}</textarea></div>
+    <div class="field full"><label>Descripción del error</label><textarea name="descripcion_error">{{ e.descripcion_error if e else '' }}</textarea></div>
+    <div class="field full"><label>Observaciones</label><textarea name="observaciones">{{ e.observaciones if e else '' }}</textarea></div>
+  </div>
+  <br>
+  <div class="actions"><button class="btn btn-primary">Guardar</button>{% if e %}<a class="btn btn-ghost" href="{{ url_for('equipo_ver', equipo_id=e.id) }}">Cancelar</a>{% else %}<a class="btn btn-ghost" href="{{ url_for('equipos') }}">Cancelar</a>{% endif %}</div>
+</form>
+{% endblock %}

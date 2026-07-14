@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Inventario SISDCH</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><img src="{{ url_for('static', filename='img/logo_dch.png') }}" style="width:64px"><div><strong>Inventario SISDCH</strong><div class="subtitle">Sistema Web</div></div></div>
+    <div class="pill">{{ session.nombre }} · {{ session.rol }}</div>
+    <nav class="nav">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('equipos') }}">Equipos</a>
+      {% if session.rol == 'administrador' %}
+      <a href="{{ url_for('ip_scan') }}">Escaneo de red</a>
+      <a href="{{ url_for('equipos_pendientes_visto_bueno') }}">Pendientes visto bueno</a>
+      {% endif %}
+      {% if session.rol == 'administrador' %}
+      <a href="{{ url_for('usuarios') }}">Usuarios y perfiles</a>
+      <a href="{{ url_for('bitacora') }}">Bitácora</a>
+      {% endif %}
+      <a href="{{ url_for('exportar') }}">Exportar Excel</a>
+      <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <div class="topbar"><div><h1>{% block title %}{% endblock %}</h1><div class="muted">Registro por MAC, IP, usuario y control interno</div></div>{% block actions %}{% endblock %}</div>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

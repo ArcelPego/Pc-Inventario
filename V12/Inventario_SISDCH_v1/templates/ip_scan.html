@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Escaneo de red v9{% endblock %}
+{% block actions %}
+<div class="actions">
+  <a class="btn btn-ghost" href="{{ url_for('equipos') }}">Volver a equipos</a>
+</div>
+{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="post" class="filter-grid">
+    <div class="field full">
+      <label>Segmento de red a escanear</label>
+      <input name="segmento" value="{{ segmento }}" placeholder="Ejemplo: 192.168.1.0/24">
+      <div class="muted small-note">
+        Motor v9: escaneo avanzado sin instalar agentes. Intenta detectar equipos aunque bloqueen ping y obtiene la mejor MAC disponible cuando la red y los permisos lo permiten. No se muestra la fuente interna de detección.
+      </div>
+    </div>
+    <div class="actions full">
+      <button class="btn btn-primary" name="accion" value="escanear">Escanear segmento</button>
+      {% if resultados %}
+      <button class="btn btn-green" name="accion" value="exportar">Exportar resultado a Excel</button>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+{% if resultados %}
+<div class="grid">
+  <div class="card"><div class="muted">Total IPs</div><div class="stat">{{ resumen.total }}</div></div>
+  <div class="card"><div class="muted">En línea</div><div class="stat">{{ resumen.en_linea }}</div></div>
+  <div class="card"><div class="muted">Libres</div><div class="stat">{{ resumen.libres }}</div></div>
+  <div class="card"><div class="muted">Registradas</div><div class="stat">{{ resumen.ocupadas_registradas }}</div></div>
+  <div class="card"><div class="muted">Equipos nuevos</div><div class="stat">{{ resumen.equipos_nuevos }}</div></div>
+  <div class="card"><div class="muted">IP cambiada</div><div class="stat">{{ resumen.ip_cambiada }}</div></div>
+  <div class="card"><div class="muted">Fuera de línea</div><div class="stat">{{ resumen.fuera_linea }}</div></div>
+</div>
+<div class="card">
+  <h2>Resultado del segmento {{ segmento }}</h2>
+  <p class="muted">Si la MAC aparece vacía, normalmente el equipo no respondió, la red/firewall bloquea la consulta o no hay permisos para obtener datos remotos.</p>
+  <div class="table-wrap table-scroll">
+    <table>
+      <tr>
+        <th>IP detectada</th>
+        <th>IP registrada</th>
+        <th>Estado</th>
+        <th>Ping</th>
+        <th>Registrada</th>
+        <th>MAC detectada</th>
+        <th>MAC registrada</th>
+        <th>Hostname</th>
+        <th>Fabricante</th>
+        <th>Equipo</th>
+        <th>Usuario</th>
+        <th>Área</th>
+        <th>Acción</th>
+      </tr>
+      {% for r in resultados %}
+      <tr>
+        <td>{{ r.ip }}</td>
+        <td>{{ r.ip_registrada }}</td>
+        <td><span class="badge {{ r.clase }}">{{ r.estado }}</span></td>
+        <td>{{ r.activa }}</td>
+        <td>{{ r.registrada }}</td>
+        <td>{{ r.mac_detectada }}</td>
+        <td>{{ r.mac_registrada }}</td>
+        <td>{{ r.hostname_detectado }}</td>
+        <td>{{ r.fabricante }}</td>
+        <td>{{ r.nombre_equipo }}</td>
+        <td>{{ r.usuario_asignado }}</td>
+        <td>{{ r.area }}</td>
+        <td>
+          {% if r.equipo_id %}
+          <a class="btn btn-ghost" href="{{ url_for('equipo_ver', equipo_id=r.equipo_id) }}">Ver equipo</a>
+          {% if r.cambio_ip == 'Sí' %}
+          <form method="post" action="{{ url_for('equipo_actualizar_ip', equipo_id=r.equipo_id) }}" style="display:inline">
+            <input type="hidden" name="nueva_ip" value="{{ r.ip }}">
+            <button class="btn btn-green">Actualizar IP</button>
+          </form>
+          {% endif %}
+          {% else %}
+          {% if r.mac_detectada %}
+          <a class="btn btn-primary" href="{{ url_for('equipo_nuevo') }}?ip={{ r.ip }}&mac={{ r.mac_detectada }}&nombre_equipo={{ r.hostname_detectado }}">Registrar</a>
+          {% else %}
+          <span class="muted">Sin MAC</span>
+          {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

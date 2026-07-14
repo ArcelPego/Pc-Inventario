@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Bitácora{% endblock %}
+{% block content %}
+<div class="card"><form method="get" class="actions"><input class="search" name="q" value="{{ q }}" placeholder="Buscar por usuario, acción, detalle o IP"><button class="btn btn-primary">Buscar</button><a class="btn btn-ghost" href="{{ url_for('bitacora') }}">Limpiar</a></form></div>
+<div class="card"><div class="table-wrap"><table><tr><th>Fecha</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Tabla</th><th>ID</th><th>Detalle</th><th>IP origen</th></tr>{% for b in rows %}<tr><td>{{ b.fecha }}</td><td>{{ b.usuario }}</td><td>{{ b.rol }}</td><td>{{ b.accion }}</td><td>{{ b.tabla }}</td><td>{{ b.registro_id }}</td><td>{{ b.detalle }}</td><td>{{ b.ip_origen }}</td></tr>{% endfor %}</table></div></div>
+{% endblock %}

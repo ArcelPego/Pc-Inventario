@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Ver equipo{% endblock %}
+{% block actions %}<div class="actions">{% if puede_editar_equipos() %}<a class="btn btn-primary" href="{{ url_for('equipo_editar', equipo_id=equipo.id) }}">Editar</a>{% endif %}{% if session.rol == 'administrador' and not equipo.visto_bueno %}<form method="post" action="{{ url_for('equipo_visto_bueno', equipo_id=equipo.id) }}"><button class="btn btn-green">✓ Dar visto bueno</button></form>{% endif %}<a class="btn btn-ghost" href="{{ url_for('equipos') }}">Regresar</a></div>{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="detail-head"><div><h2>{{ equipo.nombre_equipo or 'Equipo sin nombre' }}</h2><p class="muted">MAC {{ equipo.mac }} · IP {{ equipo.ip }}</p></div><div class="actions"><span class="badge {% if equipo.visto_bueno %}badge-ok{% else %}badge-warning{% endif %}">{{ '✓ Correcto con visto bueno' if equipo.visto_bueno else 'Pendiente de visto bueno' }}</span><span class="badge {% if equipo.tiene_errores == 'Sí' %}badge-error{% else %}badge-ok{% endif %}">Errores: {{ equipo.tiene_errores }}</span></div></div>
+  <div class="detail-grid">
+    <div><b>DNS</b><span>{{ equipo.dns }}</span></div><div><b>Grupo</b><span>{{ equipo.grupo }}</span></div><div><b>Etiqueta</b><span>{{ equipo.etiqueta }}</span></div><div><b>Usuario control interno</b><span>{{ equipo.usuario_control_interno }}</span></div>
+    <div><b>Usuario asignado</b><span>{{ equipo.usuario_asignado }}</span></div><div><b>Extensión teléfono</b><span>{{ equipo.extension_telefono }}</span></div><div><b>Área</b><span>{{ equipo.area }}</span></div><div><b>Tipo</b><span>{{ equipo.tipo_computadora }}</span></div><div><b>RAM</b><span>{{ equipo.ram }}</span></div>
+    <div><b>Sistema operativo</b><span>{{ equipo.sistema_operativo }}</span></div><div><b>Actualizado</b><span>{{ equipo.actualizado }}</span></div><div><b>Antivirus</b><span>{{ equipo.antivirus_endpoint }}</span></div><div><b>Cuenta Microsoft</b><span>{{ equipo.cuenta_microsoft }}</span></div>
+    <div><b>Creado por</b><span>{{ equipo.creado_por }}</span></div><div><b>Modificado por</b><span>{{ equipo.modificado_por }}</span></div><div><b>Visto bueno por</b><span>{{ equipo.visto_bueno_por or 'Pendiente' }}</span></div><div><b>Fecha visto bueno</b><span>{{ equipo.fecha_visto_bueno or 'Pendiente' }}</span></div><div><b>Fecha registro</b><span>{{ equipo.fecha_registro }}</span></div><div><b>Última actualización</b><span>{{ equipo.fecha_actualizacion }}</span></div><div class="full-detail"><b>Observaciones visto bueno</b><span>{{ equipo.observaciones_visto_bueno or 'Sin observaciones' }}</span></div>
+  </div>
+</div>
+{% if session.rol == 'administrador' and not equipo.visto_bueno %}
+<div class="card"><h2>Validación del administrador</h2><form method="post" action="{{ url_for('equipo_visto_bueno', equipo_id=equipo.id) }}"><div class="field full"><label>Observaciones de validación</label><textarea name="observaciones_visto_bueno" placeholder="Ejemplo: datos revisados y correctos">Validado y correcto</textarea></div><br><button class="btn btn-green">✓ Marcar como correcto y dar visto bueno</button></form></div>
+{% endif %}
+<div class="card"><h2>Checklist</h2><div class="checks view">
+  {% for campo, etiqueta in check_fields %}<div class="check-line"><span class="mark">{{ '✓' if equipo[campo] else '—' }}</span>{{ etiqueta }}</div>{% endfor %}
+</div></div>
+<div class="card"><h2>Programas / errores / observaciones</h2><p><b>Programas:</b><br>{{ equipo.programas_instalados or 'Sin datos' }}</p><p><b>Error:</b><br>{{ equipo.descripcion_error or 'Sin datos' }}</p><p><b>Observaciones:</b><br>{{ equipo.observaciones or 'Sin datos' }}</p></div>
+<div class="card"><h2>Historial de cambios del equipo</h2><div class="table-wrap"><table><tr><th>Fecha</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Detalle</th><th>IP origen</th></tr>{% for b in cambios %}<tr><td>{{ b.fecha }}</td><td>{{ b.usuario }}</td><td>{{ b.rol }}</td><td>{{ b.accion }}</td><td>{{ b.detalle }}</td><td>{{ b.ip_origen }}</td></tr>{% endfor %}</table></div></div>
+{% endblock %}
